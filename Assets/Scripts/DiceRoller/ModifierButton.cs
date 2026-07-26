@@ -2,6 +2,10 @@ using UnityEngine;
 using DG.Tweening;
 using TMPro;
 
+/// <summary>
+/// Компонент для кнопки модификатора результата броска.
+/// Появляется после не-критического броска и позволяет добавить бонус к результату.
+/// </summary>
 public class ModifierButton : MonoBehaviour
 {
     [Header("References")]
@@ -30,6 +34,10 @@ public class ModifierButton : MonoBehaviour
         if (plusOneText) plusOneText.gameObject.SetActive(false);
     }
 
+    /// <summary>
+    /// Обработчик завершения броска. Показывает кнопку только для не-критических результатов.
+    /// При критических результатах (20 или 1) кнопка не нужна - результат уже финальный.
+    /// </summary>
     private void OnRollCompletedHandler(int rollResult, bool isCritical)
     {
         isWaitingForModifier = false;
@@ -45,6 +53,10 @@ public class ModifierButton : MonoBehaviour
         if (plusOneText) plusOneText.gameObject.SetActive(false);
     }
 
+    /// <summary>
+    /// Вызывается при нажатии кнопки.
+    /// Применяет модификатор к результату броска и запускает анимацию.
+    /// </summary>
     public void OnModifierButtonClick()
     {
         if (!isWaitingForModifier || diceRoller == null) return;
@@ -57,6 +69,10 @@ public class ModifierButton : MonoBehaviour
         ShowPlusOneAnimation();
     }
 
+    /// <summary>
+    /// Анимация появления текста "+X" рядом с числом.
+    /// Появляется с эффектом выскакивания, затем исчезает.
+    /// </summary>
     private void ShowPlusOneAnimation()
     {
         if (plusOneText == null) return;

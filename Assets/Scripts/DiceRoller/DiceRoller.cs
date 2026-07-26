@@ -10,7 +10,6 @@ using System.Collections;
 [RequireComponent(typeof(AudioSource))]
 public class DiceRoller : MonoBehaviour
 {
-    // ... все существующие поля (без изменений) ...
     [Header("===Dice Settings ===")]
     [SerializeField][Range(1f, 20f)] float rollForce = 8f;
     [SerializeField][Range(0.5f, 5f)] float rollHeight = 2.5f;
@@ -54,7 +53,7 @@ public class DiceRoller : MonoBehaviour
 
     [Header("=== Check System ===")]
     [SerializeField] private int difficultyClass = 10;
-    [SerializeField] private int modifier = 0; // базовый модификатор (не используется, но можно оставить)
+    [SerializeField] private int modifier = 0;
     [SerializeField] private bool randomizeDC = false;
     [SerializeField] private TMPro.TextMeshProUGUI dcText;
     [SerializeField] private TMPro.TextMeshProUGUI modifierText;
@@ -82,10 +81,13 @@ public class DiceRoller : MonoBehaviour
     [SerializeField] Color trajectoryColor = Color.yellow;
     [SerializeField] bool showDebugLogs = false;
 
-    // --- СОБЫТИЯ ---
-    public event System.Action<int, bool> OnRollCompleted; // (выпавшее число, является ли критическим исходом)
+    /// <summary>
+    /// Событие вызывается после завершения броска для не-критических результатов.
+    /// Параметры: выпавшее число, является ли результат критическим.
+    /// Используется для активации кнопки модификатора.
+    /// </summary>
+    public event System.Action<int, bool> OnRollCompleted;
 
-    // Приватные поля
     private DiceSides diceSides;
     private AudioSource audioSource;
     private Rigidbody rb;
@@ -96,7 +98,6 @@ public class DiceRoller : MonoBehaviour
 
     private Vector3 originPosition;
     private Vector3 targetPosition;
-    private Vector3 currentVelocity;
     private Vector3 slideVelocity;
     private Vector3[] calculatedPath;
 
@@ -108,20 +109,17 @@ public class DiceRoller : MonoBehaviour
     private float flightProgress;
     private int collisionCount;
 
-    // Tween ссылки
-    Tween highlightTween;
-    Tween resultScaleTween;
-    Tween resultFadeTween;
-    Tween glowPulseTween;
-    Tween chargeScaleTween;
-    Tween chargeRotateTween;
-    Tween numberScaleTween;
-    Material glowMaterial;
+    private Tween resultScaleTween;
+    private Tween resultFadeTween;
+    private Tween glowPulseTween;
+    private Tween chargeScaleTween;
+    private Tween chargeRotateTween;
+    private Tween numberScaleTween;
+    private Material glowMaterial;
 
     private GameObject currentGlow;
     private GameObject currentParticles;
 
-    // --- ДОБАВЛЯЕМ ПОЛЕ ДЛЯ ХРАНЕНИЯ ПОСЛЕДНЕГО БРОСКА ---
     private int lastRollResult;
 
     private void Awake()
@@ -131,6 +129,7 @@ public class DiceRoller : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         diceCollider = GetComponent<Collider>();
 
+        // Настройка физики для реалистичного поведения кубика
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         rb.maxAngularVelocity = 50f;
@@ -138,6 +137,7 @@ public class DiceRoller : MonoBehaviour
         rb.linearDamping = 0.1f;
         rb.angularDamping = 0.05f;
 
+        // Увеличенная гравитация для более быстрого падения
         Physics.gravity = new Vector3(0, -9.81f * gravityScale, 0);
 
         resultText.text = "";
@@ -145,12 +145,13 @@ public class DiceRoller : MonoBehaviour
         originPosition = transform.position;
         targetPosition = originPosition;
 
+        // Таймер автоматической остановки, если кубик долго не останавливается
         rollTimer = new CountdownTimer(maxRollTime);
-        rollTimer.OnTimerStart += () => { };
         rollTimer.OnTimerStop += () => {
             if (!isSliding) StartSlide();
         };
 
+        // Таймер финального скольжения перед определением результата
         slideTimer = new CountdownTimer(0.3f);
         slideTimer.OnTimerStop += FinalizeRoll;
 
@@ -176,6 +177,7 @@ public class DiceRoller : MonoBehaviour
 
     private void InitializeEffects()
     {
+        // Создание и настройка эффекта зарядки (свечение вокруг кубика)
         if (chargeGlowEffect)
         {
             currentGlow = Instantiate(chargeGlowEffect, transform);
@@ -194,6 +196,7 @@ public class DiceRoller : MonoBehaviour
             }
         }
 
+        // Создание партиклов зарядки
         if (chargeParticles)
         {
             currentParticles = Instantiate(chargeParticles, transform);
@@ -214,9 +217,9 @@ public class DiceRoller : MonoBehaviour
         slideTimer.Tick(Time.deltaTime);
 
         if (isSliding) UpdateSlide();
-
         if (shadowProjector) UpdateShadow();
 
+        // Проверка на остановку кубика: скорость и угловая скорость ниже порога
         if (isRolling && !isSliding && !isFlying)
         {
             float speed = rb.linearVelocity.magnitude;
@@ -231,6 +234,7 @@ public class DiceRoller : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // Динамическое трение: чем дольше катится, тем сильнее замедляется
         if (isRolling && !isSliding && !isFlying)
         {
             if (hasLanded)
@@ -271,6 +275,7 @@ public class DiceRoller : MonoBehaviour
     {
         if (isRolling && !isSliding && !isFlying && hasLanded)
         {
+            // Постоянное замедление при контакте с поверхностью
             rb.linearVelocity *= (1 - Time.deltaTime * 1.5f);
         }
     }
@@ -284,10 +289,15 @@ public class DiceRoller : MonoBehaviour
 
     private void StartRollSequence() => StartCoroutine(ChargeSequence());
 
+    /// <summary>
+    /// Этап зарядки перед броском: анимация кубика, свечение, партиклы.
+    /// Создаёт эффект "накопления энергии" перед броском.
+    /// </summary>
     private IEnumerator ChargeSequence()
     {
         isCharging = true;
 
+        // Активация свечения с пульсирующей анимацией
         if (currentGlow)
         {
             currentGlow.SetActive(true);
@@ -305,6 +315,7 @@ public class DiceRoller : MonoBehaviour
             }
         }
 
+        // Вращающиеся партиклы вокруг кубика
         if (currentParticles)
         {
             currentParticles.SetActive(true);
@@ -315,6 +326,7 @@ public class DiceRoller : MonoBehaviour
             ).SetEase(Ease.Linear);
         }
 
+        // Анимация "надувания" кубика: увеличение и возврат к размеру
         Vector3 originalScale = transform.localScale;
         chargeScaleTween?.Kill();
         chargeScaleTween = transform
@@ -325,6 +337,7 @@ public class DiceRoller : MonoBehaviour
                 transform.DOScale(originalScale, 0.2f).SetEase(Ease.InBack);
             });
 
+        // Легкое покачивание кубика во время зарядки
         chargeRotateTween?.Kill();
         chargeRotateTween = transform
             .DORotate(new Vector3(0, 15, 0), chargeDuration / 4f, RotateMode.LocalAxisAdd)
@@ -332,7 +345,6 @@ public class DiceRoller : MonoBehaviour
             .SetLoops(2, LoopType.Yoyo);
 
         if (trajectoryLine) ShowTrajectory();
-
         if (chargeSound) audioSource.PlayOneShot(chargeSound, 0.5f);
 
         yield return new WaitForSeconds(chargeDuration);
@@ -343,8 +355,13 @@ public class DiceRoller : MonoBehaviour
         isCharging = false;
     }
 
+    /// <summary>
+    /// Финальный эффект перед броском: вспышка, рывок вверх, взрыв партиклов.
+    /// Создаёт момент "высвобождения" энергии.
+    /// </summary>
     private IEnumerator PreRollFinalEffect()
     {
+        // Вспышка света
         if (glowMaterial)
         {
             DOVirtual.Float(1f, 2f, 0.3f, (value) => {
@@ -353,6 +370,7 @@ public class DiceRoller : MonoBehaviour
             });
         }
 
+        // Рывок вверх перед полётом
         transform.DOJump(
             transform.position + Vector3.up * 0.3f,
             0.2f,
@@ -362,6 +380,7 @@ public class DiceRoller : MonoBehaviour
 
         audioSource.PlayOneShot(rollStartClip, 0.8f);
 
+        // Взрыв партиклов
         if (currentParticles)
         {
             var ps = currentParticles.GetComponent<ParticleSystem>();
@@ -375,6 +394,7 @@ public class DiceRoller : MonoBehaviour
 
         yield return new WaitForSeconds(0.3f);
 
+        // Отключение эффектов
         if (currentGlow) currentGlow.SetActive(false);
         if (currentParticles) currentParticles.SetActive(false);
         if (trajectoryLine) trajectoryLine.gameObject.SetActive(false);
@@ -410,6 +430,11 @@ public class DiceRoller : MonoBehaviour
         rollTimer.Start();
     }
 
+    /// <summary>
+    /// Генерация траектории полёта кубика.
+    /// Сначала пытается использовать заданные точки траектории,
+    /// если их нет - генерирует случайную кривую.
+    /// </summary>
     private void GenerateTrajectory()
     {
         if (trajectoryPoints != null && trajectoryPoints.Length > 1)
@@ -438,6 +463,10 @@ public class DiceRoller : MonoBehaviour
         GenerateRandomTrajectory();
     }
 
+    /// <summary>
+    /// Генерация случайной траектории с параболической кривой
+    /// и небольшими боковыми колебаниями для естественности.
+    /// </summary>
     private void GenerateRandomTrajectory()
     {
         int points = 15;
@@ -460,6 +489,7 @@ public class DiceRoller : MonoBehaviour
             Vector3 xzPos = Vector3.Lerp(startPos, endPos, t);
             float height = heightCurve.Evaluate(t) * maxHeight;
 
+            // Боковые колебания для создания эффекта "кручения" в воздухе
             float offsetX = Mathf.Sin(t * 3f) * 0.2f;
             float offsetZ = Mathf.Cos(t * 2.5f) * 0.2f;
 
@@ -471,6 +501,10 @@ public class DiceRoller : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Анимация полёта кубика по траектории.
+    /// Кубик движется по кривой, вращается, и постепенно переходит к физике.
+    /// </summary>
     private IEnumerator AnimateFlight()
     {
         float startTime = Time.time;
@@ -490,6 +524,8 @@ public class DiceRoller : MonoBehaviour
 
             UpdateShadow();
 
+            // Постепенное смешивание с физикой: начиная с определённой точки
+            // кубик начинает взаимодействовать с физическим движком
             if (flightProgress > physicsBlendStart) BlendWithPhysics();
 
             yield return null;
@@ -503,6 +539,7 @@ public class DiceRoller : MonoBehaviour
     {
         if (calculatedPath == null || calculatedPath.Length < 2) return transform.position;
 
+        // Вычисление позиции на кривой с учётом длины сегментов
         float totalLength = 0f;
         float[] segmentLengths = new float[calculatedPath.Length - 1];
 
@@ -530,16 +567,22 @@ public class DiceRoller : MonoBehaviour
 
     private Vector3 GetRotationOnPath(float t, Vector3 startRotation)
     {
+        // Вращение вокруг осей с заданным количеством оборотов
         float spinX = startRotation.x + spinRotations.x * 360f * t;
         float spinY = startRotation.y + spinRotations.y * 360f * t;
         float spinZ = startRotation.z + spinRotations.z * 360f * t;
 
+        // Добавление "дрожания" для реалистичности
         float wobbleX = Mathf.Sin(t * 10f) * 5f;
         float wobbleZ = Mathf.Cos(t * 8f) * 5f;
 
         return new Vector3(spinX + wobbleX, spinY, spinZ + wobbleZ);
     }
 
+    /// <summary>
+    /// Плавный переход от кинематического движения к физическому.
+    /// Применяется в конце полёта для реалистичного приземления.
+    /// </summary>
     private void BlendWithPhysics()
     {
         float blendWeight = (flightProgress - physicsBlendStart) / (1f - physicsBlendStart);
@@ -576,6 +619,7 @@ public class DiceRoller : MonoBehaviour
         trajectoryLine.positionCount = calculatedPath.Length;
         trajectoryLine.SetPositions(calculatedPath);
 
+        // Градиент от жёлтого к оранжевому с прозрачностью
         Gradient gradient = new Gradient();
         gradient.SetKeys(
             new GradientColorKey[] {
@@ -596,6 +640,10 @@ public class DiceRoller : MonoBehaviour
 
     #region Bounce & Slide
 
+    /// <summary>
+    /// Обработка отскока кубика от поверхностей.
+    /// Использует отражение скорости с затуханием и случайным разбросом.
+    /// </summary>
     private void HandleBounce(Collision col)
     {
         Vector3 normal = col.contacts[0].normal;
@@ -608,6 +656,7 @@ public class DiceRoller : MonoBehaviour
         float speed = velocity.magnitude;
         if (speed > minBounceHeight)
         {
+            // Отражение вектора скорости с затуханием
             Vector3 reflectedVelocity = Vector3.Reflect(velocity, normal);
             reflectedVelocity *= damping;
             reflectedVelocity += Random.insideUnitSphere * 0.2f;
@@ -661,13 +710,14 @@ public class DiceRoller : MonoBehaviour
 
         rb.angularVelocity *= (1 - Time.deltaTime * 3f);
 
+        // Лёгкое покачивание при скольжении
         float wobble = Mathf.Sin(progress * Mathf.PI * 4) * 0.5f * (1 - progress);
         transform.Rotate(Vector3.up, wobble * Time.deltaTime * 10f);
     }
 
     #endregion
 
-    #region Finalize (modified)
+    #region Finalize
 
     private void FinalizeRoll()
     {
@@ -687,22 +737,27 @@ public class DiceRoller : MonoBehaviour
         lastRollResult = rollResult;
         if (showDebugLogs) Debug.Log($"🎲 Dice rolled {rollResult}");
 
+        // Обновление DC если включена рандомизация
         if (randomizeDC)
         {
             difficultyClass = Random.Range(1, 21);
             UpdateCheckUITexts();
         }
 
-        // Определяем, является ли результат критическим (natural 20 или 1)
         bool isCritical = (rollResult == 20 || rollResult == 1);
 
-        // Показываем только число (без статуса)
         ShowRollNumber(rollResult);
-        // Скрываем статус, если он был виден
         if (resultCanvasGroup) resultCanvasGroup.gameObject.SetActive(false);
 
-        // Вызываем событие – передаём число и признак критичности
-        OnRollCompleted?.Invoke(rollResult, isCritical);
+        // Критические результаты показываются сразу, для остальных ожидается модификатор
+        if (isCritical)
+        {
+            ApplyModifier(0);
+        }
+        else
+        {
+            OnRollCompleted?.Invoke(rollResult, isCritical);
+        }
 
         if (shadowProjector) shadowProjector.SetActive(false);
     }
@@ -723,7 +778,10 @@ public class DiceRoller : MonoBehaviour
         if (resultText) resultText.text = "";
     }
 
-    // Публичный метод для применения модификатора (вызывается из ModifierButton)
+    /// <summary>
+    /// Применение модификатора к результату броска.
+    /// Вычисляет итоговый статус: Critical Success, Success, Failure, Critical Failure.
+    /// </summary>
     public void ApplyModifier(int modifierValue)
     {
         int total = lastRollResult + modifierValue;
@@ -731,6 +789,7 @@ public class DiceRoller : MonoBehaviour
         bool isCriticalFailure = (lastRollResult == 1);
         bool isSuccess;
 
+        // Определение успеха: критический успех всегда успешен, критический провал всегда провален
         if (isCriticalSuccess)
             isSuccess = true;
         else if (isCriticalFailure)
@@ -765,14 +824,13 @@ public class DiceRoller : MonoBehaviour
             SpawnFailureEffect();
         }
 
-        // Обновляем число с анимацией
+        // Обновление числа с анимацией встряхивания
         if (rollNumberText)
         {
             rollNumberText.text = total.ToString();
             rollNumberText.transform.DOPunchScale(Vector3.one * 0.1f, 0.3f);
         }
 
-        // Показываем статус
         PlayResultReveal(status, statusColor);
         UpdateResultText(status, statusColor);
     }
@@ -842,7 +900,7 @@ public class DiceRoller : MonoBehaviour
 
     #endregion
 
-    #region Effects & Audio (unchanged)
+    #region Effects & Audio
 
     private void PlayImpactSound(Collision col)
     {
@@ -906,6 +964,9 @@ public class DiceRoller : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Обновление тени кубика: проецируется на ближайшую поверхность.
+    /// </summary>
     private void UpdateShadow()
     {
         if (!shadowProjector) return;
@@ -953,7 +1014,6 @@ public class DiceRoller : MonoBehaviour
     private void OnDestroy()
     {
         CancelInvoke();
-        highlightTween?.Kill();
         resultScaleTween?.Kill();
         resultFadeTween?.Kill();
         glowPulseTween?.Kill();

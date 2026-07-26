@@ -497,7 +497,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -1.1642e-10, y: 1.0914e-11}
-  m_SizeDelta: {x: 519.03, y: 578}
+  m_SizeDelta: {x: 570, y: 650}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &519124952
 MonoBehaviour:
@@ -549,7 +549,7 @@ GameObject:
   - component: {fileID: 540816038}
   - component: {fileID: 540816037}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: Difficulty Class
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -708,8 +708,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 519.03, y: 0}
+  m_AnchoredPosition: {x: 0.0015259, y: 0}
+  m_SizeDelta: {x: 705.71, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &665730562
 MonoBehaviour:
@@ -792,7 +792,7 @@ GameObject:
   - component: {fileID: 828864133}
   - component: {fileID: 828864132}
   m_Layer: 5
-  m_Name: Text (TMP) (1)
+  m_Name: Difficulty class Number
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -837,7 +837,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'DC: 10'
+  m_text: 10
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
@@ -1014,12 +1014,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1980, y: 1024}
+  m_ReferenceResolution: {x: 1920, y: 1024}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0.5
+  m_MatchWidthOrHeight: 0.532
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -1104,7 +1104,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1629537453}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.000045649}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1113,7 +1113,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -351}
+  m_AnchoredPosition: {x: 0, y: -381}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1629537455
@@ -1131,7 +1131,6 @@ MonoBehaviour:
   diceRoller: {fileID: 3255521158038803774}
   buttonObject: {fileID: 1629537453}
   plusOneText: {fileID: 1975125703}
-  numberTextRect: {fileID: 0}
   modifierValue: 1
   plusOneAppearDuration: 0.4
   plusOneDisappearDelay: 0.8
@@ -2143,7 +2142,7 @@ Transform:
   m_GameObject: {fileID: 1240890199647115335}
   serializedVersion: 2
   m_LocalRotation: {x: -0.05792433, y: -0.17192622, z: -0.93193424, w: -0.31398192}
-  m_LocalPosition: {x: -50.2, y: 49.4, z: 26.5}
+  m_LocalPosition: {x: -50.2, y: 47.9, z: 26.5}
   m_LocalScale: {x: 1200, y: 1200, z: 1200}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -2293,11 +2292,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d40d0fbaefbe44bda7d9f6af17d7e1df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rollForce: 15
+  rollForce: 8
   rollHeight: 2.5
-  spinForce: 10
-  maxRollTime: 5
-  minAngularVelocity: 0.1
+  spinForce: 3
+  maxRollTime: 4
+  minAngularVelocity: 0.3
   stopThreshold: 0.5
   trajectoryPoints: []
   flightDuration: 1.5
@@ -2371,7 +2370,7 @@ MonoBehaviour:
   resultCanvasGroup: {fileID: 0}
   resultIcon: {fileID: 0}
   difficultyClass: 10
-  modifier: 1
+  modifier: 0
   randomizeDC: 0
   dcText: {fileID: 828864132}
   modifierText: {fileID: 0}
